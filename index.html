@@ -37,7 +37,7 @@ table{width:100%;border-collapse:collapse}th{background:var(--main);color:#fff;p
 #mcp{display:none;text-align:center}
 #homeb{display:none;position:fixed;right:12px;top:8px;z-index:5;width:38px;height:38px;padding:0;font-size:20px;line-height:36px;border-radius:50%;background:#fffc;border:2px solid var(--line);color:inherit;opacity:.7}
 .rw{display:flex;flex-wrap:wrap;align-items:center;gap:4px;border:3px solid var(--line);border-radius:14px;padding:6px;margin:6px 0}.rw.ok{border-color:var(--main)}.rw .b,.rw .n{width:190px}.rw .p,.rw .s{width:110px}
-#sa>button.g{margin-bottom:18px}#s1{position:relative;padding-top:120px}.wal{margin:6px 0 10px;font-size:clamp(24px,2.8vw,34px)}.wal input{width:200px;font-family:inherit;font-size:1em;text-align:center;padding:6px;border-radius:14px;border:3px solid var(--line);background:var(--card);color:var(--ink)}.awn{position:absolute;top:0;left:0;right:0;pointer-events:none}.awn .st{height:34px;border-top:6px solid #4c8a1f;background:repeating-linear-gradient(90deg,#8cc63f 0 80px,#fffdf0 80px 160px)}.awn .sc{height:22px;background:radial-gradient(ellipse 40px 22px at 40px 0,#8cc63f 98%,transparent 100%) 0 0/160px 22px repeat-x,radial-gradient(ellipse 40px 22px at 120px 0,#fffdf0 98%,transparent 100%) 0 0/160px 22px repeat-x;filter:drop-shadow(0 3px 2px #0002)}</style></head><body>
+#sa>button.g{margin-bottom:18px}#s1{position:relative;padding-top:120px}.wal.shk{animation:shk .5s 3}.wal.shk #walmsg{transform:scale(1.15);box-shadow:0 0 30px #ffe600,0 0 60px #ffc400}@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}.wal.need input{border-color:#ffe600;box-shadow:0 0 12px #ffe600,0 0 30px #ffd400,inset 0 0 10px #fff6;animation:nn .8s infinite alternate}@keyframes nn{from{box-shadow:0 0 6px #ffe600,0 0 14px #ffd400}to{box-shadow:0 0 18px #ffe600,0 0 44px #ffc400,inset 0 0 12px #fff8}}#walmsg{display:none;color:#ffe600;background:#2b2b2b;text-shadow:0 0 8px #ffe600,0 0 18px #ffd400;border-radius:18px;padding:6px 22px;margin:8px auto;width:fit-content;font-size:1.05em}.wal.need #walmsg{display:block}.wal{margin:6px 0 10px;font-size:clamp(24px,2.8vw,34px)}.wal input{width:200px;font-family:inherit;font-size:1em;text-align:center;padding:6px;border-radius:14px;border:3px solid var(--line);background:var(--card);color:var(--ink)}.awn{position:absolute;top:0;left:0;right:0;pointer-events:none}.awn .st{height:34px;border-top:6px solid #4c8a1f;background:repeating-linear-gradient(90deg,#8cc63f 0 80px,#fffdf0 80px 160px)}.awn .sc{height:22px;background:radial-gradient(ellipse 40px 22px at 40px 0,#8cc63f 98%,transparent 100%) 0 0/160px 22px repeat-x,radial-gradient(ellipse 40px 22px at 120px 0,#fffdf0 98%,transparent 100%) 0 0/160px 22px repeat-x;filter:drop-shadow(0 3px 2px #0002)}</style></head><body>
 <div id="toast"></div>
 <div id="mcp"></div>
 <button id="homeb" onclick="goHome()" aria-label="처음으로">🏠</button>
@@ -47,7 +47,7 @@ table{width:100%;border-collapse:collapse}th{background:var(--main);color:#fff;p
 <div class="awn"><div class="st"></div><div class="sc"></div></div>
 <h1 style="font-size:clamp(64px,11vw,128px);white-space:nowrap;line-height:1.1">EROOM<br>MINI SHOP</h1>
 <div class="sg"><button class="o" onclick="bag()">🛍️ 봉투 구매<span id="bagp" style="font-size:.55em"></span></button><button onclick="start()">시작하기</button></div>
-<div class="wal">💰 내가 가진 금액 <input id="wal" type="number" inputmode="numeric" placeholder="예: 3000"> 원</div>
+<div class="wal" id="walbox"><div id="walmsg">💡 내가 가진 금액을 입력하세요</div>💰 내가 가진 금액 <input id="wal" type="number" inputmode="numeric" placeholder="예: 3000"> 원</div>
 <button class="g" style="margin-top:10px" onclick="adm()">⚙️ 직원 설정</button>
 </section>
 
@@ -114,24 +114,27 @@ function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtteranc
 let cur=1,cart=[],mem=null,pd=0,cardT=null,nfcAbort=null,wallet=null;
 function cfm(msg,fn){let m=$('#cfm');if(m)m.remove();m=document.createElement('div');m.id='cfm';m.style.cssText='position:fixed;inset:0;background:#0006;z-index:50;display:flex;align-items:center;justify-content:center';m.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#222);border-radius:28px;padding:30px 40px;text-align:center;font-size:30px;max-width:80vw"><div style="margin-bottom:24px;white-space:pre-line"></div><button class="r" id="cn" style="font-size:28px;padding:10px 34px;margin:0 8px">아니요</button><button class="g" id="cy" style="font-size:28px;padding:10px 34px;margin:0 8px">네</button></div>';m.querySelector('div div').textContent=msg;document.body.appendChild(m);m.querySelector('#cn').onclick=()=>m.remove();m.querySelector('#cy').onclick=()=>{m.remove();fn()}}
 function goHome(){cfm('처음 화면으로 돌아갈까요?\n담은 상품이 모두 비워져요.',()=>{stopCard();cart=[];mem=null;pd=0;wallet=null;$('#wal').value='';go(1)})}
-function go(n){cur=n;document.body.classList.toggle('adm',n===0);window.scrollTo(0,0);$('#homeb').style.display=(n===2||n===3||n===4||n===5||n==='c')?'block':'none';$$('.scr').forEach(s=>s.classList.remove('on'));const id=n===1?'s1':n===0?'sa':n==='c'?'s5c':'s'+n;$('#'+id).classList.add('on');if(n===2||n===3||n===4)side();if(n===1)$('#bagp').textContent='(봉투 '+won(D.bag)+')'}
+function go(n){cur=n;document.body.classList.toggle('adm',n===0);window.scrollTo(0,0);$('#homeb').style.display=(n===2||n===3||n===4||n===5||n==='c')?'block':'none';$$('.scr').forEach(s=>s.classList.remove('on'));const id=n===1?'s1':n===0?'sa':n==='c'?'s5c':'s'+n;$('#'+id).classList.add('on');if(n===2||n===3||n===4)side();if(n===1)$('#walbox').classList.remove('need','shk');if(n===1)$('#bagp').textContent='(봉투 '+won(D.bag)+')'}
 /* 상품/할인 */
 const find=c=>D.p.find(p=>p.id===c);
 function isSale(p){if(!p.exp)return false;const d=(new Date(p.exp+'T23:59:59')-new Date())/864e5;return d>=0&&d<=14}
 function expired(p){return p.exp&&new Date(p.exp+'T23:59:59')<new Date()}
 function unit(p){if(!isSale(p))return p.price;return Math.max(100,Math.floor(p.price*0.8/100)*100)}
 /* 가진 금액 */
-function readWallet(){const v=$('#wal').value;wallet=v===''?null:Math.max(0,+v)}
+function readWallet(){const v=$('#wal').value;wallet=v===''?null:Math.max(0,+v);walHint()}
+function walHint(){if($('#wal').value!=='')$('#walbox').classList.remove('need')}
+function needWal(){walHint();say('내가 가진 금액을 입력하세요');const b=$('#walbox');b.classList.add('need');b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk');setTimeout(()=>b.classList.remove('shk'),1500);try{$('#wal').focus()}catch(e){}return true}
+$('#wal').addEventListener('input',walHint);
 function afford(price){if(wallet==null)return true;return cart.reduce((a,c)=>a+c.u*c.q,0)+price<=wallet}
-function showWarn(t){let w=$('#warn');if(!w){w=document.createElement('div');w.id='warn';w.style.cssText='position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:30;pointer-events:none';document.body.appendChild(w)}w.innerHTML='<div style="background:#e53935;color:#fff;font-size:clamp(40px,7vw,80px);padding:30px 60px;border-radius:30px;box-shadow:0 10px 40px #0006">'+t+'</div>';w.style.display='flex';clearTimeout(showWarn.t);showWarn.t=setTimeout(()=>w.style.display='none',2000)}
+function showWarn(t,neon){let w=$('#warn');if(!w){w=document.createElement('div');w.id='warn';w.style.cssText='position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:30;pointer-events:none';document.body.appendChild(w)}w.innerHTML=neon?'<div style="background:#1e1e1e;color:#ffe600;text-shadow:0 0 10px #ffe600,0 0 24px #ffd400;border:6px solid #ffe600;box-shadow:0 0 30px #ffe600,0 0 70px #ffc400;font-size:clamp(40px,7vw,80px);padding:30px 60px;border-radius:30px">'+t+'</div>':'<div style="background:#e53935;color:#fff;font-size:clamp(40px,7vw,80px);padding:30px 60px;border-radius:30px;box-shadow:0 10px 40px #0006">'+t+'</div>';w.style.display='flex';clearTimeout(showWarn.t);showWarn.t=setTimeout(()=>w.style.display='none',2000)}
 function noMoney(){say('잔액이 부족합니다');showWarn('⚠️ 잔액이 부족합니다')}
 /* 장바구니 */
 function add(p){if(expired(p)){say('소비기한이 지난 상품입니다');return toast('⚠ 소비기한이 지난 상품이에요')}
 const it=cart.find(c=>c.id===p.id),n=it?it.q:0;if(p.stock!=null&&p.stock!=='' &&n+1>p.stock){say('품절입니다');return toast('품절이에요')}
 if(!afford(unit(p)))return noMoney();
 if(it)it.q++;else cart.push({id:p.id,name:p.name,u:unit(p),o:p.price,q:1,sale:isSale(p)});render()}
-function bag(){readWallet();if(!cart.find(c=>c.id==='BAG')&&!afford(D.bag)){noMoney();return start()}if(!cart.find(c=>c.id==='BAG'))cart.push({id:'BAG',name:'봉투',u:D.bag,o:D.bag,q:1,sale:false,bag:1});toast('봉투를 담았어요');start()}
-function start(){readWallet();try{document.activeElement.blur()}catch(e){}go(2);render()}
+function bag(){readWallet();if(wallet==null)return needWal();if(!cart.find(c=>c.id==='BAG')&&!afford(D.bag)){noMoney();return start()}if(!cart.find(c=>c.id==='BAG'))cart.push({id:'BAG',name:'봉투',u:D.bag,o:D.bag,q:1,sale:false,bag:1});toast('봉투를 담았어요');start()}
+function start(){readWallet();if(wallet==null)return needWal();try{document.activeElement.blur()}catch(e){}go(2);render()}
 function chg(i,d){if(d>0&&!afford(cart[i].u))return noMoney();cart[i].q+=d;if(cart[i].q<=0)cart.splice(i,1);else{const p=find(cart[i].id);if(p&&p.stock!==''&&p.stock!=null&&cart[i].q>p.stock){cart[i].q--;toast('재고가 부족해요')}}render()}
 function render(){$('#cb').innerHTML=cart.map((c,i)=>`<tr><td>${c.name}<br><small>${won(c.u)}${c.sale?' <s>'+won(c.o)+'</s>':''}</small></td><td class="q"><button class="g" onclick="chg(${i},-1)">−</button> ${c.q} <button onclick="chg(${i},1)">+</button></td><td>${won(c.u*c.q)}</td><td>${c.sale?'<span class="tag">할인 적용</span>':''}</td></tr>`).join('')||'<tr><td colspan="4" style="padding:40px">바코드를 스캐너로 찍어 주세요 📷</td></tr>';side()}
 function tot(){const q=cart.reduce((a,c)=>a+c.q,0),buy=cart.reduce((a,c)=>a+c.o*c.q,0),sd=cart.reduce((a,c)=>a+(c.o-c.u)*c.q,0);const disc=sd+pd;return{q,buy,disc,pay:buy-disc}}
@@ -185,7 +188,8 @@ function enter(){go(0);drawCards();hst();$('#abp').value=D.bag;lst();if(!$('#row
 function ld(){const p=find($('#ab').value.trim());if(p){$('#an').value=p.name;$('#ap').value=p.price;$('#as').value=p.stock;$('#ae').value=p.exp||'';$('#anb').checked=!!p.nb;toast('등록된 상품을 불러왔어요')}else $('#an').focus()}
 function sv(){const nb=$('#anb').checked;let id=$('#ab').value.trim();if(nb&&!id)id='NB'+Date.now();if(!id)return toast('바코드를 스캔해 주세요');const n=$('#an').value.trim(),pr=+$('#ap').value;if(!n||!pr)return toast('상품명과 가격을 입력해 주세요');
 const o={id,name:n,price:pr,stock:$('#as').value===''?'':+$('#as').value,exp:$('#ae').value,nb};const i=D.p.findIndex(p=>p.id===id);if(i>=0)D.p[i]=o;else D.p.push(o);save();lst();['ab','an','ap','as','ae'].forEach(x=>$('#'+x).value='');$('#anb').checked=false;$('#ab').focus();toast('저장되었어요')}
-function lst(){$('#at').innerHTML='<tr><th>바코드</th><th>상품명</th><th>가격</th><th>수량</th><th>유통기한</th><th></th></tr>'+D.p.map((p,i)=>`<tr><td>${p.nb?'(없음)':p.id}</td><td>${p.name}</td><td>${won(p.price)}</td><td>${p.stock}</td><td>${p.exp||''}${isSale(p)?' <span class="tag">세일</span>':''}</td><td><button class="r" style="padding:4px 10px" onclick="cfm('삭제할까요?',()=>{D.p.splice(${i},1);save();lst()})">삭제</button></td></tr>`).join('');
+function edP(i,k,v){const p=D.p[i];if(!p)return;if(k==='price'){if(!(+v>0)){toast('금액은 1원 이상이에요');return lst()}p.price=+v}else p.stock=v===''?'':Math.max(0,+v);save();lst();toast('수정했어요 ✔')}
+function lst(){$('#at').innerHTML='<tr><th>바코드</th><th>상품명</th><th>가격</th><th>수량</th><th>유통기한</th><th></th></tr>'+D.p.map((p,i)=>`<tr><td>${p.nb?'(없음)':p.id}</td><td>${p.name}</td><td><input type="number" inputmode="numeric" value="${p.price}" style="width:110px;font-family:inherit;font-size:1em;text-align:center" onchange="edP(${i},'price',this.value)"></td><td><input type="number" inputmode="numeric" value="${p.stock}" placeholder="무제한" style="width:100px;font-family:inherit;font-size:1em;text-align:center" onchange="edP(${i},'stock',this.value)"></td><td>${p.exp||''}${isSale(p)?' <span class="tag">세일</span>':''}</td><td><button class="r" style="padding:4px 10px" onclick="cfm('삭제할까요?',()=>{D.p.splice(${i},1);save();lst()})">삭제</button></td></tr>`).join('');
 $('#ml').innerHTML=Object.keys(D.m).length?'<small>적립금: '+Object.entries(D.m).map(([k,v])=>k+' ('+won(v)+')').join(' · ')+'</small>':''}
 function mb(){const n=$('#am').value.trim();if(!/^\d{6}$/.test(n))return toast('6자리 숫자를 입력해 주세요');$('#mcw').innerHTML='<svg id="bcs"></svg>';try{JsBarcode('#bcs',n,{format:'CODE128',width:3,height:80,fontSize:22,background:'#fff'})}catch(e){toast('바코드 생성 실패')}}
 function pr(){const s=$('#mcw').innerHTML;if(!s)return toast('먼저 바코드를 만들어 주세요');$('#mcp').innerHTML=s;document.body.classList.add('pm');window.print();setTimeout(()=>document.body.classList.remove('pm'),500)}
@@ -193,11 +197,13 @@ function pr(){const s=$('#mcw').innerHTML;if(!s)return toast('먼저 바코드�
 const sb={chars:'',fast:true,t:0,orig:'',el:null};
 function addRow(){const r=document.createElement('div');r.className='rw';r.innerHTML='<input class="b" placeholder="바코드(스캔)"><input class="n" placeholder="상품명"><input class="p" type="number" inputmode="numeric" placeholder="가격(원)"><input class="s" type="number" inputmode="numeric" placeholder="수량"><label>유통기한(음식) <input class="e" type="text" inputmode="numeric" maxlength="8" placeholder="20270202" style="width:150px"></label><label><input class="nb" type="checkbox"> 바코드 없음</label>';$('#rows').appendChild(r);return r}
 function parseExp(v){v=(v||'').replace(/\D/g,'');if(!v)return '';if(v.length!==8)return null;const y=+v.slice(0,4),m=+v.slice(4,6),d=+v.slice(6,8),dt=new Date(y,m-1,d);if(y<2000||dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d)return null;return v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6,8)}
-function rowDone(r){const q=c=>r.querySelector(c),nb=q('.nb').checked,b=q('.b').value.trim(),n=q('.n').value.trim(),p=+q('.p').value,s=q('.s').value,ex=parseExp(q('.e').value);
-if((!nb&&!b)||!n||!(p>0)||s===''||ex===null)return false;
-const id=r.dataset.id||(nb&&!b?'NB'+Date.now():b);r.dataset.id=id;const o={id,name:n,price:p,stock:+s,exp:ex,nb};const i=D.p.findIndex(x=>x.id===id);if(i>=0)D.p[i]=o;else D.p.push(o);save();lst();r.classList.add('ok');
+function rowDone(r){const q=c=>r.querySelector(c),b=q('.b').value.trim(),n=q('.n').value.trim(),p=+q('.p').value,s=q('.s').value,ex=parseExp(q('.e').value);
+if(!n||!(p>0)||ex===null)return false;
+const old=r.dataset.id||'';const nb=!b;const id=b||(old&&old.startsWith('NB')?old:'NB'+Date.now());
+if(old&&old!==id)D.p=D.p.filter(x=>x.id!==old);
+r.dataset.id=id;q('.nb').checked=nb;const o={id,name:n,price:p,stock:s===''?'':+s,exp:ex,nb};const i=D.p.findIndex(x=>x.id===id);if(i>=0)D.p[i]=o;else D.p.push(o);save();lst();r.classList.add('ok');
 if(!r.nextElementSibling){toast('저장되었어요 ✔');addRow()}return true}
-function focusNext(r){let n=r.nextElementSibling;if(!n)n=addRow();n.querySelector('.b').focus();n.scrollIntoView({block:'center'})}
+function focusNext(r){let n=r.nextElementSibling;if(!n)n=addRow();n.querySelector('.n').focus();n.scrollIntoView({block:'center'})}
 function rowLoad(r){const p=find(r.querySelector('.b').value.trim());if(!p)return false;r.dataset.id=p.id;r.querySelector('.n').value=p.name;r.querySelector('.p').value=p.price;r.querySelector('.s').value=p.stock;r.querySelector('.e').value=(p.exp||'').replace(/-/g,'');r.querySelector('.nb').checked=!!p.nb;toast('등록된 상품을 불러왔어요');return true}
 function addScanned(c){c=(c||'').trim();if(!c)return;const rows=[...$$('#rows .rw')];
 const dup=rows.find(r=>r.querySelector('.b').value.trim()===c);
@@ -208,7 +214,7 @@ if(rowLoad(r)){r.classList.add('ok');r.querySelector('.s').focus();toast('이미
 r.scrollIntoView({block:'center'})}
 $('#rows').addEventListener('change',e=>{const r=e.target.closest('.rw');if(e.target.classList.contains('e')&&parseExp(e.target.value)===null)return toast('유통기한은 숫자 8자리로 입력해 주세요 (예: 20270202)');rowDone(r)});
 $('#rows').addEventListener('input',e=>{const t=e.target;if(!t.classList.contains('e'))return;t.value=t.value.replace(/\D/g,'').slice(0,8);
-if(t.value.length===8&&!(sb.fast&&sb.chars.length>=4)){const r=t.closest('.rw');if(parseExp(t.value)===null)return toast('날짜를 확인해 주세요 (예: 20270202)');if(rowDone(r))focusNext(r);else toast('상품명·가격·수량을 먼저 입력해 주세요')}});
+if(t.value.length===8&&!(sb.fast&&sb.chars.length>=4)){const r=t.closest('.rw');if(parseExp(t.value)===null)return toast('날짜를 확인해 주세요 (예: 20270202)');if(rowDone(r))focusNext(r);else toast('상품명과 금액을 먼저 입력해 주세요')}});
 /* 스캐너 연타 입력 감지: 어느 칸에 커서가 있어도 새 바코드로 등록 */
 $('#rows').addEventListener('keydown',e=>{const t=e.target;if(t.tagName!=='INPUT'||t.type==='checkbox')return;const now=Date.now();
 if(e.key==='Enter'){if(sb.fast&&sb.chars.length>=4&&sb.el===t){e.preventDefault();e.stopPropagation();t.value=sb.orig;const c=sb.chars;sb.chars='';addScanned(c)}else{sb.chars=''}return}
@@ -229,4 +235,6 @@ function mb2(){const t=$('#am').value.split(/[^\d]+/).filter(Boolean),ok=t.filte
 function delCard(i){D.cards.splice(i,1);save();drawCards()}
 function pr2(){const s=[...$$('#mcw svg')];if(!s.length)return toast('먼저 바코드를 추가해 주세요');$('#mcp').innerHTML=s.map(x=>'<div style="display:inline-block;margin:8px;padding:6px;border:1px dashed #999;background:#fff">'+x.outerHTML+'</div>').join('');document.body.classList.add('pm');window.print();setTimeout(()=>document.body.classList.remove('pm'),500)}
 go(1);
+
+walHint();
 </script></body></html>
