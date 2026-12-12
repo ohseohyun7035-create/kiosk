@@ -36,6 +36,8 @@ table{width:100%;border-collapse:collapse}th{background:var(--main);color:#fff;p
 #mcw{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}#mcw svg{max-width:100%}
 @media print{body.pm .scr,body.pm #toast{display:none!important}body.pm #mcp{display:block!important}}
 #mcp{display:none;text-align:center}
+#bkinfo{display:none;margin:6px auto 0;font-size:.8em;color:var(--dark);background:#fffc;border:3px solid var(--line);border-radius:16px;padding:4px 18px;width:fit-content}#bkinfo.on{display:block}
+#bkpay{position:fixed;inset:0;background:#000a;z-index:40;display:flex;align-items:center;justify-content:center}#bkpay .in{background:var(--card);color:var(--ink);border-radius:28px;padding:22px 34px;text-align:center;min-width:min(90vw,520px)}#bkpay .dots{display:flex;gap:16px;justify-content:center;margin:10px 0}#bkpay .dots i{width:26px;height:26px;border-radius:50%;border:3px solid var(--dark);display:block}#bkpay .dots i.on{background:var(--dark)}#bkpay .pad{justify-content:center;margin:10px auto}#bkpay .err{color:var(--red);min-height:34px;font-size:26px}
 #homeb{display:none;position:fixed;right:12px;top:8px;z-index:5;width:38px;height:38px;padding:0;font-size:20px;line-height:36px;border-radius:50%;background:#fffc;border:2px solid var(--line);color:inherit;opacity:.7}
 .rw{display:flex;flex-wrap:wrap;align-items:center;gap:4px;border:3px solid var(--line);border-radius:14px;padding:6px;margin:6px 0}.rw.ok{border-color:var(--main)}.rw .b,.rw .n{width:190px}.rw .p,.rw .s{width:110px}
 #sa>button.g{margin-bottom:18px}#s1{position:relative;padding-top:120px}.wal.shk{animation:shk .5s 3}.wal.shk #walmsg{transform:scale(1.15);box-shadow:0 0 30px #ffe600,0 0 60px #ffc400}@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}.wal.need input{border-color:#ffe600;box-shadow:0 0 12px #ffe600,0 0 30px #ffd400,inset 0 0 10px #fff6;animation:nn .8s infinite alternate}@keyframes nn{from{box-shadow:0 0 6px #ffe600,0 0 14px #ffd400}to{box-shadow:0 0 18px #ffe600,0 0 44px #ffc400,inset 0 0 12px #fff8}}#walmsg{display:none;color:#ffe600;background:#2b2b2b;text-shadow:0 0 8px #ffe600,0 0 18px #ffd400;border-radius:18px;padding:6px 22px;margin:8px auto;width:fit-content;font-size:1.05em}.wal.need #walmsg{display:block}.wal{margin:6px 0 10px;font-size:clamp(24px,2.8vw,34px)}.wal input{width:200px;font-family:inherit;font-size:1em;text-align:center;padding:6px;border-radius:14px;border:3px solid var(--line);background:var(--card);color:var(--ink)}.awn{position:absolute;top:0;left:0;right:0;pointer-events:none}.awn .st{height:34px;border-top:6px solid #4c8a1f;background:repeating-linear-gradient(90deg,#8cc63f 0 80px,#fffdf0 80px 160px)}.awn .sc{height:22px;background:radial-gradient(ellipse 40px 22px at 40px 0,#8cc63f 98%,transparent 100%) 0 0/160px 22px repeat-x,radial-gradient(ellipse 40px 22px at 120px 0,#fffdf0 98%,transparent 100%) 0 0/160px 22px repeat-x;filter:drop-shadow(0 3px 2px #0002)}</style></head><body>
@@ -48,7 +50,7 @@ table{width:100%;border-collapse:collapse}th{background:var(--main);color:#fff;p
 <div class="awn"><div class="st"></div><div class="sc"></div></div>
 <h1 style="font-size:clamp(64px,11vw,128px);white-space:nowrap;line-height:1.1">EROOM<br>MINI SHOP</h1>
 <div class="sg"><button class="o" onclick="bag()">🛍️ 봉투 구매<span id="bagp" style="font-size:.55em"></span></button><button onclick="start()">시작하기</button></div>
-<div class="wal" id="walbox"><div id="walmsg">💡 내가 가진 금액을 입력하세요</div>💰 내가 가진 금액 <input id="wal" type="number" inputmode="numeric" placeholder="예: 3000"> 원</div>
+<div class="wal" id="walbox"><div id="walmsg">💡 내가 가진 금액을 입력하세요</div>💰 내가 가진 금액 <input id="wal" type="number" inputmode="numeric" placeholder="예: 3000"> 원<div id="bkinfo"></div></div>
 <button class="g" style="margin-top:10px" onclick="adm()">⚙️ 직원 설정</button>
 </section>
 
@@ -72,7 +74,7 @@ table{width:100%;border-collapse:collapse}th{background:var(--main);color:#fff;p
 <!-- 4 결제방법 -->
 <section class="scr" id="s4"><div class="main c">
 <h2>결제 방법을 선택해 주세요</h2><p>카드 / 현금 결제 중 선택해 주세요</p>
-<div><button class="big" onclick="card()">💳<br>카드</button><button class="big o" onclick="cash()">💵<br>현금</button></div>
+<div><button class="big" onclick="card()">💳<br>카드</button><button class="big o" onclick="cash()">💵<br>현금</button><button class="big" id="bkbtn" style="display:none;background:#0b8f9c" onclick="bankPay()">🏦<br>이룸은행</button></div>
 <button class="g" onclick="go(2)">◀ 돌아가기</button></div>
 <div class="side"></div></section>
 
@@ -87,7 +89,7 @@ table{width:100%;border-collapse:collapse}th{background:var(--main);color:#fff;p
 
 <!-- 5 현금 -->
 <section class="scr c" id="s5c"><h2 style="font-size:44px">직원에게 금액을 지불해주세요.</h2><p id="cashamt" style="font-size:120px;line-height:1.1;margin:10px;color:var(--red)"></p>
-<button style="font-size:15px;padding:6px 14px;margin-top:30px" onclick="done()">직원 확인</button><button class="g" onclick="go(4)">취소</button></section>
+<button style="font-size:15px;padding:6px 14px;margin-top:30px" onclick="done('cash')">직원 확인</button><button class="g" onclick="go(4)">취소</button></section>
 
 <!-- 6 완료 -->
 <section class="scr c" id="s6"><h1 style="font-size:60px">✅ 결제가 완료되었습니다</h1><p id="dmsg" style="font-size:30px"></p></section>
@@ -101,6 +103,9 @@ table{width:100%;border-collapse:collapse}th{background:var(--main);color:#fff;p
 <div class="f"><b>④ 멤버십 바코드 만들기</b> <input id="am" placeholder="예: 040210 (여러 명은 쉼표나 띄어쓰기로 구분)" style="width:400px"><button onclick="mb2()">추가</button> <button class="g" onclick="pr2()">전체 인쇄</button>
 <div id="mcw" style="text-align:center"></div><div id="ml"></div></div>
 <div class="f"><b>⑤ 비밀번호 변경</b> <input id="apw" type="text" inputmode="numeric" placeholder="새 비밀번호" style="width:150px"><button onclick="if($('#apw').value.length<4)return toast('4자리 이상 입력해 주세요');D.pin=$('#apw').value;save();$('#apw').value='';toast('비밀번호가 바뀌었어요')">변경</button></div>
+<div class="f"><b>⑦ 이룸은행 연결</b> <small>(이룸은행 교사용 → 학생·계좌 관리의 <b>바코드 키오스크 연결 코드</b>)</small><br>
+<input id="bkkey" placeholder="연결 코드 8자리" maxlength="12" style="width:200px;text-transform:uppercase"><button onclick="bankSave()">연결</button> <button class="g" onclick="bankOff()">연결 끊기</button> <span id="bkst"></span>
+<br><small>연결하면: 시작 화면에서 멤버십 카드를 찍으면 통장 잔액이 들어가고, 결제 방법에 <b>🏦 이룸은행</b>(멤버십 번호만으로 결제)이 생기고, 5% 적립금이 학생 통장으로 들어가요. 학생 멤버십 번호는 이룸은행 교사용에서 학생마다 넣어 주세요.</small></div>
 <div class="f"><b>⑥ 결제 내역</b> <small>(삭제하면 팔린 상품과 적립금이 되돌아와요)</small><table id="ht"></table></div>
 </section>
 
@@ -113,9 +118,32 @@ const won=n=>n.toLocaleString()+'원';
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
 function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';speechSynthesis.speak(u)}catch(e){}}
 let cur=1,cart=[],mem=null,pd=0,cardT=null,nfcAbort=null,wallet=null;
+/* 이룸은행 연결 */
+const SB='https://ibbrhlhnzhvpweiknrnw.supabase.co',SBK='sb_publishable_AjhGv2iOJSxRwanN08D6ug_IEVcKeO-';
+let memB=null,mem1=null,orderId=null;
+const bankOn=()=>!!(D.bank&&D.bank.key);
+async function bank(fn,args){try{const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK},body:JSON.stringify(args)});if(!r.ok)return{ok:false,code:'NETWORK'};return await r.json()}catch(e){return{ok:false,code:'NETWORK'}}}
+const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
+const BKMSG={NO_MEMBER:'이룸은행에 등록되지 않은 멤버십이에요',NO_ACCOUNT_YET:'아직 이룸은행 통장이 없어요',ACCOUNT_INACTIVE:'사용할 수 없는 통장이에요',BAD_KEY:'이룸은행 연결 코드가 맞지 않아요 (직원 설정 ⑦)',NETWORK:'이룸은행에 연결하지 못했어요',INSUFFICIENT:'잔액이 부족합니다',NO_STORE_ACCOUNT:'선생님 계좌가 없어요. 이룸은행 교사용에서 만들어 주세요'};
+const bkMsg=c=>BKMSG[c]||'이룸은행 오류 ('+c+')';
+async function lookup(n){if(!bankOn())return null;return bank('kiosk_member',{p_key:D.bank.key,p_membership:n})}
+/* 시작 화면: 멤버십 카드를 찍으면 통장 잔액을 가진 금액으로 */
+async function s1Scan(c){const n=c.replace(/\D/g,'');if(!bankOn())return toast('시작하기를 눌러 주세요');if(n.length<4)return;const r=await lookup(n);
+if(!r||!r.ok){mem1=null;$('#bkinfo').classList.remove('on');say(bkMsg(r&&r.code));return toast('⚠ '+bkMsg(r&&r.code))}
+mem1=n;$('#wal').value=r.balance;walHint();readWallet();$('#bkinfo').innerHTML='🏦 '+r.name+'님 통장 잔액 <b>'+won(r.balance)+'</b>';$('#bkinfo').classList.add('on');say(r.name+'님, 통장 잔액은 '+r.balance+'원입니다')}
+/* 이룸은행 결제 (멤버십 번호만으로) */
+function bankPay(){if(!memB)return;const t=tot();const d=document.createElement('div');d.id='bkpay';d.innerHTML='<div class="in"><h2 style="margin:0">🏦 이룸은행 결제</h2><div style="font-size:clamp(60px,9vw,100px);color:var(--red);line-height:1.1;margin:8px 0">'+won(t.pay)+'</div><div style="font-size:28px">'+memB.name+'님 통장에서 결제할게요</div><div style="color:var(--dark)">통장 잔액 '+won(memB.balance)+'</div><div class="err" id="bkerr"></div><button class="big" id="bkgo" style="background:#0b8f9c">결제하기</button><br><button class="g" id="bkx">취소</button></div>';document.body.appendChild(d);say(t.pay+'원을 '+memB.name+'님 통장에서 결제할까요?');
+let busy=false;d.querySelector('#bkx').onclick=()=>{if(!busy)d.remove()};
+d.querySelector('#bkgo').onclick=async()=>{if(busy)return;busy=true;d.querySelector('#bkerr').textContent='결제하는 중…';
+const r=await bank('kiosk_checkout',{p_key:D.bank.key,p_request_id:orderId,p_membership:mem,p_method:'bank',p_pin:null,p_amount:t.pay,p_items:cart.map(c=>c.name+'×'+c.q).join(', ')});busy=false;
+if(r&&r.ok){d.remove();return done('bank',r)}
+d.querySelector('#bkerr').textContent=bkMsg(r&&r.code);say(bkMsg(r&&r.code));if(r&&r.code==='INSUFFICIENT')showWarn('⚠️ 잔액이 부족합니다')}}
+function bankSave(){const k=$('#bkkey').value.trim().toUpperCase();if(k.length<6)return toast('연결 코드를 확인해 주세요');D.bank={key:k};save();bankTest()}
+function bankOff(){cfm('이룸은행 연결을 끊을까요?',()=>{D.bank=null;save();$('#bkkey').value='';$('#bkst').textContent='연결 안 됨'})}
+async function bankTest(){const st=$('#bkst');if(!bankOn()){st.textContent='연결 안 됨';return}st.textContent='확인 중…';const r=await bank('kiosk_member',{p_key:D.bank.key,p_membership:'0'});st.textContent=r&&r.code==='BAD_KEY'?'❌ 코드가 맞지 않아요':r&&r.code==='NETWORK'?'⚠ 인터넷 연결을 확인해 주세요':'✅ 연결됨'}
 function cfm(msg,fn){let m=$('#cfm');if(m)m.remove();m=document.createElement('div');m.id='cfm';m.style.cssText='position:fixed;inset:0;background:#0006;z-index:50;display:flex;align-items:center;justify-content:center';m.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#222);border-radius:28px;padding:30px 40px;text-align:center;font-size:30px;max-width:80vw"><div id="cmsg" style="margin-bottom:24px;white-space:pre-line"></div><button class="r" id="cn" style="font-size:28px;padding:10px 34px;margin:0 8px">아니요</button><button class="g" id="cy" style="font-size:28px;padding:10px 34px;margin:0 8px">네</button></div>';m.querySelector('#cmsg').textContent=msg;document.body.appendChild(m);m.querySelector('#cn').onclick=()=>m.remove();m.querySelector('#cy').onclick=()=>{m.remove();fn()}}
-function goHome(){cfm('처음 화면으로 돌아갈까요?\n담은 상품이 모두 비워져요.',()=>{stopCard();cart=[];mem=null;pd=0;wallet=null;$('#wal').value='';go(1)})}
-function go(n){cur=n;document.body.classList.toggle('adm',n===0);window.scrollTo(0,0);$('#homeb').style.display=(n===2||n===3||n===4||n===5||n==='c')?'block':'none';$$('.scr').forEach(s=>s.classList.remove('on'));const id=n===1?'s1':n===0?'sa':n==='c'?'s5c':'s'+n;$('#'+id).classList.add('on');if(n===2||n===3||n===4)side();if(n===1)$('#walbox').classList.remove('need','shk');if(n===1)$('#bagp').textContent='(봉투 '+won(D.bag)+')'}
+function goHome(){cfm('처음 화면으로 돌아갈까요?\n담은 상품이 모두 비워져요.',()=>{stopCard();cart=[];mem=null;memB=null;mem1=null;pd=0;wallet=null;$('#wal').value='';$('#bkinfo').classList.remove('on');go(1)})}
+function go(n){cur=n;document.body.classList.toggle('adm',n===0);window.scrollTo(0,0);$('#homeb').style.display=(n===2||n===3||n===4||n===5||n==='c')?'block':'none';$$('.scr').forEach(s=>s.classList.remove('on'));const id=n===1?'s1':n===0?'sa':n==='c'?'s5c':'s'+n;$('#'+id).classList.add('on');if(n===2||n===3||n===4)side();if(n===4)$('#bkbtn').style.display=memB&&memB.can_pay?'inline-block':'none';if(n===1)$('#walbox').classList.remove('need','shk');if(n===1)$('#bagp').textContent='(봉투 '+won(D.bag)+')'}
 /* 상품/할인 */
 const find=c=>D.p.find(p=>p.id===c);
 function isSale(p){if(!p.exp)return false;const d=(new Date(p.exp+'T23:59:59')-new Date())/864e5;return d>=0&&d<=14}
@@ -126,6 +154,11 @@ function readWallet(){const v=$('#wal').value;wallet=v===''?null:Math.max(0,+v);
 function walHint(){if($('#wal').value!=='')$('#walbox').classList.remove('need')}
 function needWal(){walHint();say('내가 가진 금액을 입력하세요');const b=$('#walbox');b.classList.add('need');b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk');setTimeout(()=>b.classList.remove('shk'),1500);try{$('#wal').focus()}catch(e){}return true}
 $('#wal').addEventListener('input',walHint);
+/* 가진 금액 칸에 커서가 있을 때 멤버십 카드를 찍어도 인식 */
+const ws={chars:'',t:0,fast:true,orig:''};
+$('#wal').addEventListener('keydown',e=>{const now=Date.now();
+if(e.key==='Enter'){if(ws.fast&&ws.chars.length>=4&&bankOn()){e.preventDefault();$('#wal').value=ws.orig;const c=ws.chars;ws.chars='';s1Scan(c)}ws.chars='';return}
+if(e.key.length!==1)return;if(now-ws.t>150){ws.chars='';ws.fast=true;ws.orig=$('#wal').value}else if(now-ws.t>90)ws.fast=false;ws.chars+=e.key;ws.t=now},true);
 function afford(price){if(wallet==null)return true;return cart.reduce((a,c)=>a+c.u*c.q,0)+price<=wallet}
 function showWarn(t,neon){let w=$('#warn');if(!w){w=document.createElement('div');w.id='warn';w.style.cssText='position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:30;pointer-events:none';document.body.appendChild(w)}w.innerHTML=neon?'<div style="background:#1e1e1e;color:#ffe600;text-shadow:0 0 10px #ffe600,0 0 24px #ffd400;border:6px solid #ffe600;box-shadow:0 0 30px #ffe600,0 0 70px #ffc400;font-size:clamp(40px,7vw,80px);padding:30px 60px;border-radius:30px">'+t+'</div>':'<div style="background:#e53935;color:#fff;font-size:clamp(40px,7vw,80px);padding:30px 60px;border-radius:30px;box-shadow:0 10px 40px #0006">'+t+'</div>';w.style.display='flex';clearTimeout(showWarn.t);showWarn.t=setTimeout(()=>w.style.display='none',2000)}
 function noMoney(){say('잔액이 부족합니다');showWarn('⚠️ 잔액이 부족합니다')}
@@ -144,25 +177,33 @@ function side(){const t=tot();const h=`<h2>합계</h2><div class="row"><span>총
 function nb(){const l=D.p.filter(p=>p.nb&&(p.stock===''||p.stock==null||p.stock>(cart.find(c=>c.id===p.id)||{q:0}).q));if(!l.length)return toast('구매할 수 있는 바코드 없는 상품이 없어요');const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000a;z-index:8;display:flex;align-items:center;justify-content:center';d.innerHTML='<div style="background:var(--card);padding:20px;border-radius:20px;width:80%;max-height:80%;overflow:auto"><h2>바코드 없는 상품</h2><div class="tiles">'+l.map(p=>`<button data-i="${p.id}">${p.name}<br>${won(unit(p))}${isSale(p)?' <span class="tag">세일</span>':''}</button>`).join('')+'</div><button class="g" id="x">닫기</button></div>';document.body.appendChild(d);d.onclick=e=>{const b=e.target.closest('button[data-i]');if(b){add(find(b.dataset.i))}if(e.target.id==='x'||e.target===d||b)d.remove()}}
 /* 포인트 */
 let mnum='';
-function toPoint(){if(!cart.length)return toast('상품을 먼저 스캔해 주세요');mem=null;pd=0;mnum='';$('#mdisp').innerHTML='&nbsp;';$('#minfo').textContent='';$('#mnext').style.display='none';go(3)}
+function toPoint(){if(!cart.length)return toast('상품을 먼저 스캔해 주세요');mem=null;memB=null;pd=0;mnum='';orderId=uid();$('#mdisp').innerHTML='&nbsp;';$('#minfo').textContent='';$('#mnext').style.display='none';go(3);if(mem1&&mem1.length===6)setMem(mem1)}
 function mk(k){if(k==='c')mnum='';else if(k==='ok')return setMem(mnum);else if(mnum.length<6)mnum+=k;$('#mdisp').textContent=mnum||'\u00a0'}
-function setMem(n){if(!/^\d{6}$/.test(n))return toast('멤버십 번호 6자리를 확인해 주세요');mem=n;mnum=n;$('#mdisp').textContent=n;const pts=D.m[n]||0;pd=0;
+async function setMem(n){if(!/^\d{6}$/.test(n))return toast('멤버십 번호 6자리를 확인해 주세요');mem=n;mnum=n;$('#mdisp').textContent=n;memB=null;
+if(bankOn()){$('#minfo').textContent='🏦 이룸은행 확인 중…';const r=await lookup(n);if(mem!==n)return;
+if(r&&r.ok){memB=r;pd=0;$('#minfo').innerHTML='🏦 '+r.name+'님 · 통장 잔액 '+won(r.balance)+'<br>⭐ 결제 금액의 5%가 통장에 적립돼요';say(r.name+'님, 멤버십이 확인되었습니다');side();$('#mnext').style.display='inline-block';return}
+if(r&&r.code!=='NO_MEMBER')toast('⚠ '+bkMsg(r.code)+' · 키오스크 적립금으로 할게요')}
+const pts=D.m[n]||0;pd=0;
 if(pts>=500){const t0=tot().pay;pd=Math.min(Math.floor(pts/100)*100,Math.floor(t0/100)*100);}
 $('#minfo').innerHTML=`⭐ 적립금 ${won(pts)}`+(pd?`<br>${won(pd)} 할인이 적용되었어요!`:(pts>=500?'':'<br>500원 이상부터 사용할 수 있어요'));say(pd?`${pd}원 할인이 적용되었습니다`:'멤버십이 확인되었습니다');side();$('#mnext').style.display='inline-block'}
-function skip(){mem=null;pd=0;go(4)}
+function skip(){mem=null;memB=null;pd=0;go(4)}
 /* 결제 */
 function card(){go(5);$('#cardamt').textContent=won(tot().pay);say('카드를 태블릿 오른쪽에 가져다 대세요');clearInterval(cardT);cardT=setInterval(()=>say('카드를 대 주세요'),10000);nfc()}
 function nfc(){try{if(!('NDEFReader' in window))return;nfcAbort=new AbortController();const r=new NDEFReader();r.scan({signal:nfcAbort.signal}).then(()=>{r.onreading=()=>done()}).catch(()=>{})}catch(e){}}
 function stopCard(){clearInterval(cardT);try{nfcAbort&&nfcAbort.abort()}catch(e){}}
 function cash(){go('c');$('#cashamt').textContent=won(tot().pay);say('직원에게 금액을 지불해주세요')}
-function done(){stopCard();const t=tot();const earn=mem?Math.floor(t.pay*0.05):0;
+async function done(method,res){if(done.busy)return;done.busy=true;try{await done2(method,res)}finally{done.busy=false}}
+async function done2(method,res){stopCard();const t=tot();let earn=mem?Math.floor(t.pay*0.05):0;
+let bk=null;if(memB){if(method==='bank')bk=res;else{$('#dmsg').textContent='';bk=await bank('kiosk_checkout',{p_key:D.bank.key,p_request_id:orderId,p_membership:mem,p_method:method==='cash'?'cash':'card',p_pin:null,p_amount:t.pay,p_items:cart.map(c=>c.name+'×'+c.q).join(', ')});if(!bk||!bk.ok){toast('⚠ 통장 적립을 하지 못해 키오스크 적립금으로 저장했어요');bk=null}}}
+if(bk)earn=bk.earned||0;
 D.hist=D.hist||[];
 const items=cart.map(c=>{const p=find(c.id);const it={id:c.id,name:c.name,q:c.q,bag:!!c.bag,snap:p?{...p}:null,gone:false};
 if(p&&p.stock!==''&&p.stock!=null){p.stock=Math.max(0,p.stock-c.q);if(p.stock<=0){D.p=D.p.filter(x=>x.id!==p.id);it.gone=true}}return it});
-D.hist.push({t:Date.now(),items,pay:t.pay,mem,pd,earn});if(D.hist.length>100)D.hist.shift();
-let msg='';if(mem){D.m[mem]=(D.m[mem]||0)-pd+earn;msg=`⭐ 적립 ${won(earn)} · 적립금 ${won(D.m[mem])}`}
+D.hist.push({t:Date.now(),items,pay:t.pay,mem,pd,earn:bk?0:earn,bank:bk?{method:method==='bank'?'bank':method,earn,name:memB.name}:null});if(D.hist.length>100)D.hist.shift();
+let msg='';if(bk){msg=(method==='bank'?`🏦 ${memB.name}님 통장에서 ${won(t.pay)} 결제 · `:'')+`⭐ 통장에 ${won(earn)} 적립 · 잔액 ${won(bk.balance)}`}
+else if(mem){D.m[mem]=(D.m[mem]||0)-pd+earn;msg=`⭐ 적립 ${won(earn)} · 적립금 ${won(D.m[mem])}`}
 save();$('#dmsg').textContent=msg;go(6);say('결제가 완료되었습니다');
-setTimeout(()=>{cart=[];mem=null;pd=0;wallet=null;$('#wal').value='';go(1)},4000)}
+setTimeout(()=>{cart=[];mem=null;memB=null;mem1=null;pd=0;wallet=null;$('#wal').value='';$('#bkinfo').classList.remove('on');go(1)},4000)}
 /* 확대·길게누르기 방지 */
 ['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
@@ -181,11 +222,11 @@ if(e.key==='Enter'){const c=buf.trim();buf='';if(c)scan(c);return}
 if(e.key.length===1)buf+=e.key});
 function scan(c){if(cur===2){const p=find(c);if(!p){const sold=(D.hist||[]).some(h=>h.items.some(i=>i.id===c&&i.gone));say(sold?'품절입니다':'등록되지 않은 상품입니다');return toast(sold?'품절된 상품이에요':'등록되지 않은 상품: '+c)}add(p)}
 else if(cur===3)setMem(c.replace(/\D/g,'').slice(-6))
-else if(cur===1)toast('시작하기를 눌러 주세요')
+else if(cur===1)s1Scan(c)
 else if(cur===0)addScanned(c)}
 /* 교사 설정 */
 function adm(){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:center;justify-content:center';d.innerHTML='<div style="background:var(--card);padding:26px;border-radius:20px;text-align:center"><h2>🔒 직원 비밀번호</h2><input id="pw" type="password" inputmode="numeric" autocomplete="off" style="font:inherit;font-size:32px;text-align:center;width:220px;padding:8px;border-radius:12px;border:3px solid var(--line);background:var(--card);color:var(--ink)"><p id="pwm" style="color:var(--red);min-height:26px;margin:6px"></p><button class="g" id="pwx">취소</button> <button id="pwo">확인</button></div>';document.body.appendChild(d);const i=d.querySelector('#pw');setTimeout(()=>i.focus(),50);const ok=()=>{if(i.value===(D.pin||'1234')){d.remove();enter()}else{d.querySelector('#pwm').textContent='비밀번호가 달라요';i.value='';i.focus()}};d.querySelector('#pwo').onclick=ok;d.querySelector('#pwx').onclick=()=>d.remove();i.onkeydown=e=>{if(e.key==='Enter')ok()}}
-function enter(){go(0);drawCards();hst();$('#abp').value=D.bag;lst();if(!$('#rows').children.length)addRow();setTimeout(()=>$('#rows .b').focus(),100)}
+function enter(){go(0);$('#bkkey').value=(D.bank&&D.bank.key)||'';bankTest();drawCards();hst();$('#abp').value=D.bag;lst();if(!$('#rows').children.length)addRow();setTimeout(()=>$('#rows .b').focus(),100)}
 function ld(){const p=find($('#ab').value.trim());if(p){$('#an').value=p.name;$('#ap').value=p.price;$('#as').value=p.stock;$('#ae').value=p.exp||'';$('#anb').checked=!!p.nb;toast('등록된 상품을 불러왔어요')}else $('#an').focus()}
 function sv(){const nb=$('#anb').checked;let id=$('#ab').value.trim();if(nb&&!id)id='NB'+Date.now();if(!id)return toast('바코드를 스캔해 주세요');const n=$('#an').value.trim(),pr=+$('#ap').value;if(!n||!pr)return toast('상품명과 가격을 입력해 주세요');
 const o={id,name:n,price:pr,stock:$('#as').value===''?'':+$('#as').value,exp:$('#ae').value,nb};const i=D.p.findIndex(p=>p.id===id);if(i>=0)D.p[i]=o;else D.p.push(o);save();lst();['ab','an','ap','as','ae'].forEach(x=>$('#'+x).value='');$('#anb').checked=false;$('#ab').focus();toast('저장되었어요')}
@@ -224,12 +265,12 @@ if(now-sb.t>150||sb.el!==t){sb.chars='';sb.fast=true;sb.orig=t.value;sb.el=t}els
 sb.chars+=e.key;sb.t=now},true);
 $('#rows').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const r=e.target.closest('.rw');if(e.target.classList.contains('b')&&rowLoad(r))r.classList.add('ok');const f=[...r.querySelectorAll('input:not([type=checkbox])')],i=f.indexOf(e.target);if(i>=0&&i<f.length-1)f[i+1].focus();else{e.target.blur();if(rowDone(r))focusNext(r)}});
 /* 결제 내역 */
-function hst(){D.hist=D.hist||[];$('#ht').innerHTML=D.hist.length?'<tr><th>시간</th><th>상품</th><th>금액</th><th></th></tr>'+D.hist.map((h,i)=>({h,i})).reverse().slice(0,50).map(({h,i})=>`<tr><td>${new Date(h.t).toLocaleString('ko-KR')}</td><td style="text-align:left">${h.items.map(x=>x.name+'×'+x.q+(x.gone?'(품절 삭제)':'')).join(', ')}</td><td>${won(h.pay)}</td><td><button class="r" style="padding:4px 10px" onclick="delHist(${i})">삭제·복원</button></td></tr>`).join(''):'<tr><td style="padding:10px">아직 결제 내역이 없어요</td></tr>'}
+function hst(){D.hist=D.hist||[];$('#ht').innerHTML=D.hist.length?'<tr><th>시간</th><th>상품</th><th>금액</th><th></th></tr>'+D.hist.map((h,i)=>({h,i})).reverse().slice(0,50).map(({h,i})=>`<tr><td>${new Date(h.t).toLocaleString('ko-KR')}</td><td style="text-align:left">${h.items.map(x=>x.name+'×'+x.q+(x.gone?'(품절 삭제)':'')).join(', ')}</td><td>${won(h.pay)}${h.bank?'<br><small>🏦 '+h.bank.name+(h.bank.method==='bank'?' 통장 결제':'')+'</small>':''}</td><td><button class="r" style="padding:4px 10px" onclick="delHist(${i})">삭제·복원</button></td></tr>`).join(''):'<tr><td style="padding:10px">아직 결제 내역이 없어요</td></tr>'}
 function delHist(i){const h=D.hist[i];if(!h)return;cfm('이 결제 내역을 삭제하고 판매된 상품과 적립금을 되돌릴까요?',()=>delHist2(i))}
 function delHist2(i){const h=D.hist[i];if(!h)return;
 h.items.forEach(x=>{if(x.bag)return;const p=find(x.id);if(p){if(p.stock!==''&&p.stock!=null)p.stock+=x.q}else if(x.snap){D.p.push({...x.snap})}});
 if(h.mem)D.m[h.mem]=Math.max(0,(D.m[h.mem]||0)+(h.pd||0)-(h.earn||0));
-D.hist.splice(i,1);save();lst();hst();toast('복원했어요')}
+D.hist.splice(i,1);save();lst();hst();toast(h.bank?'상품을 복원했어요. 이룸은행 결제·적립은 이룸은행 교사용에서 조정해 주세요':'복원했어요')}
 /* 멤버십 바코드 여러 개 */
 function drawCards(){D.cards=D.cards||[];$('#mcw').innerHTML=D.cards.map((n,i)=>`<div style="background:#fff;color:#000;padding:8px;border-radius:10px;border:1px solid #ccc;text-align:center"><svg class="bcx" data-n="${n}"></svg><br><button class="r" style="padding:2px 10px;font-size:14px" onclick="delCard(${i})">삭제</button></div>`).join('');$$('#mcw svg.bcx').forEach(s=>{try{JsBarcode(s,s.dataset.n,{format:'CODE128',width:2,height:60,fontSize:18,background:'#fff'})}catch(e){}})}
 function mb2(){const t=$('#am').value.split(/[^\d]+/).filter(Boolean),ok=t.filter(x=>x.length===6);if(!ok.length)return toast('6자리 숫자를 입력해 주세요');D.cards=D.cards||[];ok.forEach(n=>{if(!D.cards.includes(n))D.cards.push(n)});save();drawCards();$('#am').value='';toast(ok.length+'개 추가'+(ok.length<t.length?' (6자리가 아닌 번호는 제외)':''))}
