@@ -104,8 +104,8 @@ table{width:100%;border-collapse:collapse}th{background:var(--main);color:#fff;p
 <div id="mcw" style="text-align:center"></div><div id="ml"></div></div>
 <div class="f"><b>⑤ 비밀번호 변경</b> <input id="apw" type="text" inputmode="numeric" placeholder="새 비밀번호" style="width:150px"><button onclick="if($('#apw').value.length<4)return toast('4자리 이상 입력해 주세요');D.pin=$('#apw').value;save();$('#apw').value='';toast('비밀번호가 바뀌었어요')">변경</button></div>
 <div class="f"><b>⑦ 이룸은행 연결</b> <small>(이룸은행 교사용 → 학생·계좌 관리의 <b>바코드 키오스크 연결 코드</b>)</small><br>
-<input id="bkkey" placeholder="연결 코드 8자리" maxlength="12" style="width:200px;text-transform:uppercase"><button onclick="bankSave()">연결</button> <button class="g" onclick="bankOff()">연결 끊기</button> <span id="bkst"></span>
-<br><small>연결하면: 시작 화면에서 멤버십 카드를 찍으면 통장 잔액이 들어가고, 결제 방법에 <b>🏦 이룸은행</b>(멤버십 번호만으로 결제)이 생기고, 5% 적립금이 학생 통장으로 들어가요. 학생 멤버십 번호는 이룸은행 교사용에서 학생마다 넣어 주세요.</small></div>
+<input id="bkkey" placeholder="연결 코드 8자리" maxlength="12" style="width:200px;text-transform:uppercase"><button onclick="bankSave()">연결</button> <button class="g" onclick="bankOff()">연결 끊기</button> <button class="r" onclick="askResetPts()">키오스크 적립금 초기화</button> <span id="bkst"></span>
+<br><small>연결하면: 시작 화면에서 멤버십 카드를 찍으면 통장 잔액이 들어가고, 결제 방법에 <b>🏦 이룸은행</b>(멤버십 번호만으로 결제)이 생기고, 5% 적립금이 학생 통장으로 들어가요. 학생 멤버십 번호는 이룸은행 교사용에서 학생마다 넣어 주세요.<br>연결하기 전에는 지금처럼 키오스크 안에 적립금이 쌓여요. 처음 연결할 때 그 적립금을 지우고 새로 시작할지 물어봐요.</small></div>
 <div class="f"><b>⑥ 결제 내역</b> <small>(삭제하면 팔린 상품과 적립금이 되돌아와요)</small><table id="ht"></table></div>
 </section>
 
@@ -138,9 +138,13 @@ d.querySelector('#bkgo').onclick=async()=>{if(busy)return;busy=true;d.querySelec
 const r=await bank('kiosk_checkout',{p_key:D.bank.key,p_request_id:orderId,p_membership:mem,p_method:'bank',p_pin:null,p_amount:t.pay,p_items:cart.map(c=>c.name+'×'+c.q).join(', ')});busy=false;
 if(r&&r.ok){d.remove();return done('bank',r)}
 d.querySelector('#bkerr').textContent=bkMsg(r&&r.code);say(bkMsg(r&&r.code));if(r&&r.code==='INSUFFICIENT')showWarn('⚠️ 잔액이 부족합니다')}}
-function bankSave(){const k=$('#bkkey').value.trim().toUpperCase();if(k.length<6)return toast('연결 코드를 확인해 주세요');D.bank={key:k};save();bankTest()}
+async function bankSave(){const k=$('#bkkey').value.trim().toUpperCase();if(k.length<6)return toast('연결 코드를 확인해 주세요');const first=!bankOn();D.bank={key:k};save();const ok=await bankTest();
+if(ok&&first&&ptsTotal()>0)cfm('이룸은행에 연결되었어요.\n지금까지 키오스크에 쌓인 적립금('+won(ptsTotal())+')을\n모두 지우고 새로 시작할까요?\n(멤버십 번호와 바코드는 그대로예요)',resetPts)}
+const ptsTotal=()=>Object.values(D.m||{}).reduce((a,v)=>a+(+v||0),0);
+function resetPts(){D.m={};save();lst();toast('키오스크 적립금을 모두 지웠어요. 이제 적립금은 이룸은행 통장으로 들어가요')}
+function askResetPts(){if(!ptsTotal())return toast('지울 키오스크 적립금이 없어요');cfm('키오스크에 쌓인 적립금('+won(ptsTotal())+')을 모두 지울까요?\n(멤버십 번호와 바코드는 그대로예요)',resetPts)}
 function bankOff(){cfm('이룸은행 연결을 끊을까요?',()=>{D.bank=null;save();$('#bkkey').value='';$('#bkst').textContent='연결 안 됨'})}
-async function bankTest(){const st=$('#bkst');if(!bankOn()){st.textContent='연결 안 됨';return}st.textContent='확인 중…';const r=await bank('kiosk_member',{p_key:D.bank.key,p_membership:'0'});st.textContent=r&&r.code==='BAD_KEY'?'❌ 코드가 맞지 않아요':r&&r.code==='NETWORK'?'⚠ 인터넷 연결을 확인해 주세요':'✅ 연결됨'}
+async function bankTest(){const st=$('#bkst');if(!bankOn()){st.textContent='연결 안 됨';return false}st.textContent='확인 중…';const r=await bank('kiosk_member',{p_key:D.bank.key,p_membership:'0'});const bad=r&&r.code==='BAD_KEY',net=r&&r.code==='NETWORK';st.textContent=bad?'❌ 코드가 맞지 않아요':net?'⚠ 인터넷 연결을 확인해 주세요':'✅ 연결됨';return !bad&&!net}
 function cfm(msg,fn){let m=$('#cfm');if(m)m.remove();m=document.createElement('div');m.id='cfm';m.style.cssText='position:fixed;inset:0;background:#0006;z-index:50;display:flex;align-items:center;justify-content:center';m.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#222);border-radius:28px;padding:30px 40px;text-align:center;font-size:30px;max-width:80vw"><div id="cmsg" style="margin-bottom:24px;white-space:pre-line"></div><button class="r" id="cn" style="font-size:28px;padding:10px 34px;margin:0 8px">아니요</button><button class="g" id="cy" style="font-size:28px;padding:10px 34px;margin:0 8px">네</button></div>';m.querySelector('#cmsg').textContent=msg;document.body.appendChild(m);m.querySelector('#cn').onclick=()=>m.remove();m.querySelector('#cy').onclick=()=>{m.remove();fn()}}
 function goHome(){cfm('처음 화면으로 돌아갈까요?\n담은 상품이 모두 비워져요.',()=>{stopCard();cart=[];mem=null;memB=null;mem1=null;pd=0;wallet=null;$('#wal').value='';$('#bkinfo').classList.remove('on');go(1)})}
 function go(n){cur=n;document.body.classList.toggle('adm',n===0);window.scrollTo(0,0);$('#homeb').style.display=(n===2||n===3||n===4||n===5||n==='c')?'block':'none';$$('.scr').forEach(s=>s.classList.remove('on'));const id=n===1?'s1':n===0?'sa':n==='c'?'s5c':'s'+n;$('#'+id).classList.add('on');if(n===2||n===3||n===4)side();if(n===4)$('#bkbtn').style.display=memB&&memB.can_pay?'inline-block':'none';if(n===1)$('#walbox').classList.remove('need','shk');if(n===1)$('#bagp').textContent='(봉투 '+won(D.bag)+')'}
