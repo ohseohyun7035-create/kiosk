@@ -103,10 +103,11 @@ table{width:100%;border-collapse:collapse}th{background:var(--main);color:#fff;p
 <div class="f"><b>④ 멤버십 바코드 만들기</b> <input id="am" placeholder="예: 040210 (여러 명은 쉼표나 띄어쓰기로 구분)" style="width:400px"><button onclick="mb2()">추가</button> <button class="g" onclick="pr2()">전체 인쇄</button>
 <div id="mcw" style="text-align:center"></div><div id="ml"></div></div>
 <div class="f"><b>⑤ 비밀번호 변경</b> <input id="apw" type="text" inputmode="numeric" placeholder="새 비밀번호" style="width:150px"><button onclick="if($('#apw').value.length<4)return toast('4자리 이상 입력해 주세요');D.pin=$('#apw').value;save();$('#apw').value='';toast('비밀번호가 바뀌었어요')">변경</button></div>
+<div class="f"><b>⑥ 아이별 적립금·구매 확인</b> <small>(번호 옆 버튼을 누르면 산 물건이 보여요 · 이룸은행에 연결된 친구의 적립금은 통장에 쌓여요)</small><table id="mt"></table><div id="mdt"></div></div>
 <div class="f"><b>⑦ 이룸은행 연결</b> <small>(이룸은행 교사용 → 학생·계좌 관리의 <b>바코드 키오스크 연결 코드</b>)</small><br>
 <input id="bkkey" placeholder="연결 코드 8자리" maxlength="12" style="width:200px;text-transform:uppercase"><button onclick="bankSave()">연결</button> <button class="g" onclick="bankOff()">연결 끊기</button> <button class="r" onclick="askResetPts()">키오스크 적립금 초기화</button> <span id="bkst"></span>
 <br><small>연결하면: 시작 화면에서 멤버십 카드를 찍으면 통장 잔액이 들어가고, 결제 방법에 <b>🏦 이룸은행</b>(멤버십 번호만으로 결제)이 생기고, 5% 적립금이 학생 통장으로 들어가요. 학생 멤버십 번호는 이룸은행 교사용에서 학생마다 넣어 주세요.<br>연결하기 전에는 지금처럼 키오스크 안에 적립금이 쌓여요. 처음 연결할 때 그 적립금을 지우고 새로 시작할지 물어봐요.</small></div>
-<div class="f"><b>⑥ 결제 내역</b> <small>(삭제하면 팔린 상품과 적립금이 되돌아와요)</small><table id="ht"></table></div>
+<div class="f"><b>⑧ 결제 내역</b> <small>(삭제하면 팔린 상품과 적립금이 되돌아와요)</small><table id="ht"></table></div>
 </section>
 
 <script>
@@ -188,8 +189,8 @@ if(bankOn()){$('#minfo').textContent='🏦 이룸은행 확인 중…';const r=a
 if(r&&r.ok){memB=r;pd=0;$('#minfo').innerHTML='🏦 '+r.name+'님 · 통장 잔액 '+won(r.balance)+'<br>⭐ 결제 금액의 5%가 통장에 적립돼요';say(r.name+'님, 멤버십이 확인되었습니다');side();$('#mnext').style.display='inline-block';return}
 if(r&&r.code!=='NO_MEMBER')toast('⚠ '+bkMsg(r.code)+' · 키오스크 적립금으로 할게요')}
 const pts=D.m[n]||0;pd=0;
-if(pts>=500){const t0=tot().pay;pd=Math.min(Math.floor(pts/100)*100,Math.floor(t0/100)*100);}
-$('#minfo').innerHTML=`⭐ 적립금 ${won(pts)}`+(pd?`<br>${won(pd)} 할인이 적용되었어요!`:(pts>=500?'':'<br>500원 이상부터 사용할 수 있어요'));say(pd?`${pd}원 할인이 적용되었습니다`:'멤버십이 확인되었습니다');side();$('#mnext').style.display='inline-block'}
+if(pts>=300){const t0=tot().pay;pd=Math.min(Math.floor(pts/100)*100,Math.floor(t0/100)*100);}
+$('#minfo').innerHTML=`⭐ 적립금 ${won(pts)}`+(pd?`<br>${won(pd)} 할인이 적용되었어요!`:(pts>=300?'':'<br>300원 이상부터 사용할 수 있어요'));say(pd?`${pd}원 할인이 적용되었습니다`:'멤버십이 확인되었습니다');side();$('#mnext').style.display='inline-block'}
 function skip(){mem=null;memB=null;pd=0;go(4)}
 /* 결제 */
 function card(){go(5);$('#cardamt').textContent=won(tot().pay);say('카드를 태블릿 오른쪽에 가져다 대세요');clearInterval(cardT);cardT=setInterval(()=>say('카드를 대 주세요'),10000);nfc()}
@@ -269,11 +270,17 @@ if(now-sb.t>150||sb.el!==t){sb.chars='';sb.fast=true;sb.orig=t.value;sb.el=t}els
 sb.chars+=e.key;sb.t=now},true);
 $('#rows').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const r=e.target.closest('.rw');if(e.target.classList.contains('b')&&rowLoad(r))r.classList.add('ok');const f=[...r.querySelectorAll('input:not([type=checkbox])')],i=f.indexOf(e.target);if(i>=0&&i<f.length-1)f[i+1].focus();else{e.target.blur();if(rowDone(r))focusNext(r)}});
 /* 결제 내역 */
-function hst(){D.hist=D.hist||[];$('#ht').innerHTML=D.hist.length?'<tr><th>시간</th><th>상품</th><th>금액</th><th></th></tr>'+D.hist.map((h,i)=>({h,i})).reverse().slice(0,50).map(({h,i})=>`<tr><td>${new Date(h.t).toLocaleString('ko-KR')}</td><td style="text-align:left">${h.items.map(x=>x.name+'×'+x.q+(x.gone?'(품절 삭제)':'')).join(', ')}</td><td>${won(h.pay)}${h.bank?'<br><small>🏦 '+h.bank.name+(h.bank.method==='bank'?' 통장 결제':'')+'</small>':''}</td><td><button class="r" style="padding:4px 10px" onclick="delHist(${i})">삭제·복원</button></td></tr>`).join(''):'<tr><td style="padding:10px">아직 결제 내역이 없어요</td></tr>'}
-function delHist(i){const h=D.hist[i];if(!h)return;cfm('이 결제 내역을 삭제하고 판매된 상품과 적립금을 되돌릴까요?',()=>delHist2(i))}
-function delHist2(i){const h=D.hist[i];if(!h)return;
+function hst(){D.hist=D.hist||[];$('#ht').innerHTML=D.hist.length?'<tr><th>시간</th><th>멤버십</th><th>상품</th><th>금액</th><th>포인트</th><th></th></tr>'+D.hist.map((h,i)=>({h,i})).reverse().slice(0,50).map(({h,i})=>`<tr><td>${new Date(h.t).toLocaleString('ko-KR')}</td><td>${h.mem||'-'}</td><td style="text-align:left">${h.items.map(x=>x.name+'×'+x.q+(x.gone?'(품절 삭제)':'')).join(', ')}</td><td>${won(h.pay)}${h.bank?'<br><small>🏦 '+h.bank.name+(h.bank.method==='bank'?' 통장 결제':'')+'</small>':''}</td><td>${h.mem?(h.bank?'🏦 +'+(h.bank.earn||0):'+'+(h.earn||0)+(h.pd?' / -'+h.pd:'')):'-'}</td><td><button class="r" style="padding:4px 10px" onclick="delHist(${i})">삭제·복원</button></td></tr>`).join(''):'<tr><td style="padding:10px">아직 결제 내역이 없어요</td></tr>';mtab()}
+function mtab(){const ids=[...new Set([...(D.cards||[]),...Object.keys(D.m||{})])];
+$('#mt').innerHTML=ids.length?'<tr><th>멤버십 번호</th><th>적립금(포인트)</th><th>구매 횟수</th><th></th></tr>'+ids.map(id=>`<tr><td>${id}</td><td><b>${(D.m&&D.m[id])||0}</b>점</td><td>${(D.hist||[]).filter(h=>h.mem===id).length}번</td><td><button class="g" style="padding:4px 12px" onclick="showM('${id}')">구매 물품 보기</button></td></tr>`).join(''):'<tr><td style="padding:10px">만들어진 멤버십이 없어요</td></tr>';$('#mdt').innerHTML=''}
+function showM(id){const l=(D.hist||[]).filter(h=>h.mem===id).reverse();$('#mdt').innerHTML=`<h3 style="margin:14px 0 6px">🧾 ${id} 친구 · 현재 ${(D.m&&D.m[id])||0}점</h3>`+(l.length?'<table><tr><th>시간</th><th>구매 물품</th><th>결제 금액</th><th>적립/사용</th></tr>'+l.map(h=>`<tr><td>${new Date(h.t).toLocaleString('ko-KR')}</td><td style="text-align:left">${h.items.map(x=>x.name+'×'+x.q).join(', ')}</td><td>${won(h.pay)}</td><td>${h.bank?'🏦 통장 +'+(h.bank.earn||0):'+'+(h.earn||0)+(h.pd?' / -'+h.pd:'')}</td></tr>`).join('')+'</table>':'<div style="padding:8px">아직 구매 내역이 없어요</div>')}
+function ch3(msg,opts){let m=$('#cfm');if(m)m.remove();m=document.createElement('div');m.id='cfm';m.style.cssText='position:fixed;inset:0;background:#0006;z-index:50;display:flex;align-items:center;justify-content:center';const box=document.createElement('div');box.style.cssText='background:var(--card,#fff);color:var(--ink,#222);border-radius:28px;padding:30px 40px;text-align:center;font-size:28px;max-width:85vw';const t=document.createElement('div');t.style.cssText='margin-bottom:22px;white-space:pre-line';t.textContent=msg;box.appendChild(t);opts.forEach(o=>{const b=document.createElement('button');b.className=o.c||'g';b.style.cssText='display:block;width:100%;font-size:26px;padding:12px 20px;margin:10px 0';b.textContent=o.t;b.onclick=()=>{m.remove();if(o.f)o.f()};box.appendChild(b)});m.appendChild(box);document.body.appendChild(m)}
+function delHist(i){const h=D.hist[i];if(!h)return;
+if(h.mem)ch3('이 결제 내역을 삭제할까요?\n(멤버십 '+h.mem+' · 적립 +'+(h.bank?h.bank.earn||0:h.earn||0)+(h.pd?' / 사용 -'+h.pd:'')+')',[{t:'상품만 복원 (적립금은 그대로)',c:'g',f:()=>delHist2(i,false)},{t:'상품 + 멤버십 적립금도 복원',c:'r',f:()=>delHist2(i,true)},{t:'취소',c:'g'}]);
+else cfm('이 결제 내역을 삭제하고 판매된 상품을 되돌릴까요?',()=>delHist2(i,false))}
+function delHist2(i,withMem){const h=D.hist[i];if(!h)return;
 h.items.forEach(x=>{if(x.bag)return;const p=find(x.id);if(p){if(p.stock!==''&&p.stock!=null)p.stock+=x.q}else if(x.snap){D.p.push({...x.snap})}});
-if(h.mem)D.m[h.mem]=Math.max(0,(D.m[h.mem]||0)+(h.pd||0)-(h.earn||0));
+if(h.mem&&withMem)D.m[h.mem]=Math.max(0,(D.m[h.mem]||0)+(h.pd||0)-(h.earn||0));
 D.hist.splice(i,1);save();lst();hst();toast(h.bank?'상품을 복원했어요. 이룸은행 결제·적립은 이룸은행 교사용에서 조정해 주세요':'복원했어요')}
 /* 멤버십 바코드 여러 개 */
 function drawCards(){D.cards=D.cards||[];$('#mcw').innerHTML=D.cards.map((n,i)=>`<div style="background:#fff;color:#000;padding:8px;border-radius:10px;border:1px solid #ccc;text-align:center"><svg class="bcx" data-n="${n}"></svg><br><button class="r" style="padding:2px 10px;font-size:14px" onclick="delCard(${i})">삭제</button></div>`).join('');$$('#mcw svg.bcx').forEach(s=>{try{JsBarcode(s,s.dataset.n,{format:'CODE128',width:2,height:60,fontSize:18,background:'#fff'})}catch(e){}})}
