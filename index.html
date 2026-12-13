@@ -99,6 +99,9 @@ table{width:100%;border-collapse:collapse}th{background:var(--main);color:#fff;p
 <button class="g" onclick="go(1)">◀ 처음으로</button> <b style="font-size:26px">⚙️ 직원 설정</b>
 <div class="f"><b>① 상품 등록</b> — 바코드 칸에서 스캐너로 찍으면 번호가 입력됩니다. 유통기한(음식만)을 뺀 칸을 모두 채우면 자동 저장되고 다음 칸이 생겨요.<div id="rows"></div></div>
 <div class="f"><b>② 등록된 상품</b><table id="at"></table></div>
+<div class="f"><b>🏖️ 방학 기간</b> <small>(유통기한이 방학 기간 안에 있는 음식은 <b>방학 시작 2주 전부터</b> 20% 할인돼요)</small><br>
+<input id="vn" placeholder="이름 (예: 여름방학)" style="width:190px"> <input id="vs" type="text" inputmode="numeric" maxlength="8" placeholder="시작일 20270705" style="width:190px"> ~ <input id="ve" type="text" inputmode="numeric" maxlength="8" placeholder="끝 20270819" style="width:190px"> <button onclick="vacAdd()">추가</button>
+<table id="vl"></table></div>
 <div class="f"><b>③ 봉투 가격</b> <input id="abp" type="number" style="width:100px"> 원 <button onclick="D.bag=+$('#abp').value||0;save();toast('저장됨')">저장</button></div>
 <div class="f"><b>④ 멤버십 바코드 만들기</b> <input id="am" placeholder="예: 040210 (여러 명은 쉼표나 띄어쓰기로 구분)" style="width:400px"><button onclick="mb2()">추가</button> <button class="g" onclick="pr2()">전체 인쇄</button>
 <div id="mcw" style="text-align:center"></div><div id="ml"></div></div>
@@ -179,7 +182,15 @@ function goHome(){cfm('처음 화면으로 돌아갈까요?\n담은 상품이 �
 function go(n){cur=n;document.body.classList.toggle('adm',n===0);window.scrollTo(0,0);$('#homeb').style.display=(n===2||n===3||n===4||n===5||n==='c')?'block':'none';$$('.scr').forEach(s=>s.classList.remove('on'));const id=n===1?'s1':n===0?'sa':n==='c'?'s5c':'s'+n;$('#'+id).classList.add('on');if(n===2||n===3||n===4)side();if(n===4)$('#bkbtn').style.display=memB&&memB.can_pay?'inline-block':'none';if(n===1){$('#walbox').classList.remove('need','shk');try{pPull()}catch(e){}}if(n===1)$('#bagp').textContent='(봉투 '+won(D.bag)+')'}
 /* 상품/할인 */
 const find=c=>D.p.find(p=>p.id===c);
-function isSale(p){if(!p.exp)return false;const d=(new Date(p.exp+'T23:59:59')-new Date())/864e5;return d>=0&&d<=14}
+function vacHit(p){if(!p.exp)return false;const e=new Date(p.exp+'T23:59:59'),now=new Date();if(e<now)return false;
+return (D.vac||[]).some(v=>{const st=new Date(v.s+'T00:00:00'),en=new Date(v.e+'T23:59:59');return e>=st&&e<=en&&now>=new Date(st.getTime()-14*864e5)&&now<=en})}
+function isSale(p){if(!p.exp)return false;const d=(new Date(p.exp+'T23:59:59')-new Date())/864e5;return (d>=0&&d<=14)||vacHit(p)}
+/* 방학 기간 */
+function vacAdd(){const n=$('#vn').value.trim()||'방학',s1=parseExp($('#vs').value),e1=parseExp($('#ve').value);
+if(!s1||!e1)return toast('시작일과 끝나는 날을 숫자 8자리로 입력해 주세요 (예: 20270705)');if(s1>e1)return toast('끝나는 날이 시작일보다 빨라요');
+D.vac=D.vac||[];D.vac.push({n,s:s1,e:e1});D.vac.sort((a,b)=>a.s<b.s?-1:1);save();$('#vn').value='';$('#vs').value='';$('#ve').value='';vacList();lst();toast('방학 기간을 저장했어요')}
+function vacDel(i){cfm('이 방학 기간을 지울까요?',()=>{D.vac.splice(i,1);save();vacList();lst()})}
+function vacList(){const l=D.vac||[];$('#vl').innerHTML=l.length?'<tr><th>이름</th><th>시작일</th><th>끝나는 날</th><th></th></tr>'+l.map((v,i)=>`<tr><td>${v.n}</td><td>${v.s}</td><td>${v.e}</td><td><button class="r" style="padding:4px 10px" onclick="vacDel(${i})">삭제</button></td></tr>`).join(''):'<tr><td style="padding:10px">등록된 방학 기간이 없어요</td></tr>'}
 function expired(p){return p.exp&&new Date(p.exp+'T23:59:59')<new Date()}
 function unit(p){if(!isSale(p))return p.price;return Math.max(100,Math.floor(p.price*0.8/100)*100)}
 /* 가진 금액 */
@@ -259,7 +270,7 @@ else if(cur===1)s1Scan(c)
 else if(cur===0)addScanned(c)}
 /* 교사 설정 */
 function adm(){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:center;justify-content:center';d.innerHTML='<div style="background:var(--card);padding:26px;border-radius:20px;text-align:center"><h2>🔒 직원 비밀번호</h2><input id="pw" type="password" inputmode="numeric" autocomplete="off" style="font:inherit;font-size:32px;text-align:center;width:220px;padding:8px;border-radius:12px;border:3px solid var(--line);background:var(--card);color:var(--ink)"><p id="pwm" style="color:var(--red);min-height:26px;margin:6px"></p><button class="g" id="pwx">취소</button> <button id="pwo">확인</button></div>';document.body.appendChild(d);const i=d.querySelector('#pw');setTimeout(()=>i.focus(),50);const ok=()=>{if(i.value===(D.pin||'1234')){d.remove();enter()}else{d.querySelector('#pwm').textContent='비밀번호가 달라요';i.value='';i.focus()}};d.querySelector('#pwo').onclick=ok;d.querySelector('#pwx').onclick=()=>d.remove();i.onkeydown=e=>{if(e.key==='Enter')ok()}}
-function enter(){go(0);pPull(true);$('#bkkey').value=(D.bank&&D.bank.key)||'';bankTest();drawCards();hst();$('#abp').value=D.bag;lst();if(!$('#rows').children.length)addRow();setTimeout(()=>$('#rows .b').focus(),100)}
+function enter(){go(0);pPull(true);vacList();$('#bkkey').value=(D.bank&&D.bank.key)||'';bankTest();drawCards();hst();$('#abp').value=D.bag;lst();if(!$('#rows').children.length)addRow();setTimeout(()=>$('#rows .b').focus(),100)}
 function ld(){const p=find($('#ab').value.trim());if(p){$('#an').value=p.name;$('#ap').value=p.price;$('#as').value=p.stock;$('#ae').value=p.exp||'';$('#anb').checked=!!p.nb;toast('등록된 상품을 불러왔어요')}else $('#an').focus()}
 function sv(){const nb=$('#anb').checked;let id=$('#ab').value.trim();if(nb&&!id)id='NB'+Date.now();if(!id)return toast('바코드를 스캔해 주세요');const n=$('#an').value.trim(),pr=+$('#ap').value;if(!n||!pr)return toast('상품명과 가격을 입력해 주세요');
 const o={id,name:n,price:pr,stock:$('#as').value===''?'':+$('#as').value,exp:$('#ae').value,nb};const i=D.p.findIndex(p=>p.id===id);if(i>=0)D.p[i]=o;else D.p.push(o);save();lst();['ab','an','ap','as','ae'].forEach(x=>$('#'+x).value='');$('#anb').checked=false;$('#ab').focus();toast('저장되었어요')}
