@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>편지 모으기 (선생님용)</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fdecc8;--ink:#4a2c1a;--g:#16a34a;--gd:#0d7a35}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:'Jua','Malgun Gothic','Apple SD Gothic Neo',sans-serif}
+main{max-width:720px;margin:0 auto;padding:28px 16px 40px;text-align:center}
+h1{font-size:clamp(28px,6vw,40px);margin:6px 0 4px}
+p.sub{font-size:19px;margin:0 0 22px;opacity:.8}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+button{font:inherit;cursor:pointer;border:0;border-radius:18px;color:#fff;background:var(--g);box-shadow:0 5px 0 var(--gd);font-size:clamp(20px,4.5vw,28px);padding:18px 8px}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--gd)}
+button:disabled{opacity:.5;cursor:default}
+button.all{grid-column:1/-1;background:#f08a3c;box-shadow:0 5px 0 #b85d1c}
+#out{margin-top:24px;display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border-radius:16px;padding:16px;font-size:20px;line-height:1.5;text-align:left;border:3px solid #f2c48f}
+.card a{display:inline-block;margin-top:8px;background:#3b82f6;color:#fff;text-decoration:none;border-radius:12px;padding:8px 16px}
+.tip{margin-top:26px;background:#fff7e6;border-radius:14px;padding:14px 16px;font-size:16px;line-height:1.6;text-align:left}
+.tip b{color:#b45309}
+@media (max-width:420px){.grid{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<h1>🗂️ 편지 모으기</h1>
+<p class="sub">드라이브에 모인 편지지를 A4 한 장에 9장씩 모아 PDF로 만들어요</p>
+<div class="grid">
+ <button data-c="1">이룸반 1</button>
+ <button data-c="2">이룸반 2</button>
+ <button data-c="3">이룸반 3</button>
+ <button class="all" data-c="">세 반 한꺼번에 모으기</button>
+</div>
+<div id="out"></div>
+<div class="tip">
+ · 버튼을 누르면 그 반 <b>'편지지_모음대기'</b> 폴더의 편지가 모이고, 모은 편지는 <b>'편지지_인쇄완료'</b>로 옮겨져요.<br>
+ · 만든 PDF는 드라이브의 반 폴더에도 저장돼요 (예: 이룸반2_모음_1214_1330.pdf).<br>
+ · 인쇄할 때 배율은 꼭 <b>'실제 크기(100%)'</b>로 해 주세요.
+</div>
+</main>
+<script>
+const SEND_URL='https://script.google.com/macros/s/AKfycbxGqQZW0mGk8I-eQzDfDYwOIjXBtejeyfsGV_Rt0jP8p_OVcOGA_Tci7rYaJN_PXsUo/exec';
+const out=document.getElementById('out'),btns=[...document.querySelectorAll('button')];
+const card=h=>{const d=document.createElement('div');d.className='card';d.innerHTML=h;out.prepend(d);return d};
+btns.forEach(b=>b.onclick=async()=>{
+ const c=b.dataset.c,name=c?'이룸반 '+c:'세 반';
+ btns.forEach(x=>x.disabled=true);
+ const d=card(`⏳ ${name} 편지를 모으는 중이에요…`);
+ try{
+  const res=await fetch(SEND_URL+'?action=combine&fmt=json'+(c?'&cls='+c:''));
+  const j=await res.json();
+  if(!j.ok)throw new Error(j.error||'실패');
+  if(!j.results)throw new Error('앱스 스크립트가 새 버전이 아니에요');
+  d.innerHTML=j.results.map(r=>r.count
+   ?`✅ 이룸반 ${r.cls}: 편지 ${r.count}장 → A4 ${r.pages}쪽<br><a href="${r.url}" target="_blank" rel="noopener">📄 ${r.name} 열기</a>`
+   :`📭 이룸반 ${r.cls}: 새로 모인 편지가 없어요`).join('<hr style="border:0;border-top:1px dashed #f2c48f;margin:10px 0">');
+ }catch(e){
+  d.innerHTML=`⚠️ ${name} 모으기에 실패했어요<br><span style="font-size:16px">앱스 스크립트를 <b>새 버전으로 배포</b>했는지 확인해 주세요. (${String(e.message||e)})</span>`;
+ }finally{btns.forEach(x=>x.disabled=false)}
+});
+</script>
+</body></html>
